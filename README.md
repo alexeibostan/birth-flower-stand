@@ -24,7 +24,7 @@ Open `index.html`, find `const INSTAGRAM_USER = '';` near the top of the script 
 
 The page reads `model.json` with `fetch`, which browsers block for files opened straight from disk. Serve the folder instead:
 
-    python3 -m http.server 8000
+    npx http-server -p 8000 -c-1
 
 and open `http://localhost:8000/`. If `model.json` cannot be loaded, the page falls back to a simpler hand-built copy of the stand.
 
