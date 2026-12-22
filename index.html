@@ -93,7 +93,7 @@ h1{font:400 clamp(30px,6vw,44px)/1.15 var(--display);margin:0;text-wrap:balance}
       <h2 id="soon-title">Our Etsy shop is opening soon</h2>
       <p>Want this one? Send us a message on Instagram and we will tell you as soon as you can order.</p>
       <p class="small">Mention <strong id="soon-design"></strong> so we know your design.</p>
-      <a id="soon-link" href="https://www.instagram.com/" target="_blank" rel="noopener">Message us on Instagram</a>
+      <a id="soon-link" data-goatcounter-click="instagram-click" data-goatcounter-title="Message us on Instagram" href="https://www.instagram.com/" target="_blank" rel="noopener">Message us on Instagram</a>
     </aside>
   </form>
 </section>
@@ -409,6 +409,17 @@ function start() {
 if (/^[A-Za-z0-9._]+$/.test(INSTAGRAM_USER)) document.getElementById('soon-link').href = `https://www.instagram.com/${INSTAGRAM_USER}/`;
 start();
 document.getElementById('name').addEventListener('input', () => { if (document.fonts && document.fonts.load) document.fonts.load('100px Pacifico', state.name || 'M').then(drawArt, () => {}); });
+</script>
+<script>
+// ---------- visitor counts (GoatCounter, no cookies) ----------
+// Put the GoatCounter site code here: for https://my-shop.goatcounter.com that is my-shop. While it is empty nothing is loaded or counted.
+// Counts page views and clicks on the Instagram button. The name typed on the stand is never sent.
+const GOATCOUNTER_CODE = '';
+if (/^[A-Za-z0-9-]+$/.test(GOATCOUNTER_CODE)) {
+  const s = document.createElement('script');
+  s.async = true; s.src = 'https://gc.zgo.at/count.js'; s.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+  document.body.appendChild(s);
+}
 </script>
 </body>
 </html>
