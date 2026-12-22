@@ -15,12 +15,9 @@ Open `index.html`, find `const INSTAGRAM_USER = '';` near the top of the script 
 
 ## Visitor counts
 
-The page can count visits and clicks on the Instagram button with [GoatCounter](https://www.goatcounter.com), which sets no cookies. The name a visitor types is never sent. Counting is off until you set it up:
+The page counts visits and clicks on the Instagram button with [Simple Analytics](https://www.simpleanalytics.com), which sets no cookies. The name a visitor types is never sent.
 
-1. Create a GoatCounter account and choose a site code. Your dashboard is then at `https://<code>.goatcounter.com`.
-2. Open `index.html`, find `const GOATCOUNTER_CODE = '';` near the bottom and put the code between the quotes.
-
-Clicks on the button appear in the dashboard as `instagram-click`. Visits to `localhost` are not counted. To leave out your own visits, open the site once with `#toggle-goatcounter` at the end of the address, in each browser you use.
+To see the numbers, create a Simple Analytics account and add the site's domain: `<your-user>.github.io`, or your own domain if you use one. There is no code to copy into the page. Clicks on the button are sent as the event `instagram_click`.
 
 ## GitHub Pages
 
