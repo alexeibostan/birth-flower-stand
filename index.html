@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birth flower stand designer</title>
+<meta name="claude:search" content="A product configurator for a 3D-printed phone stand personalised with a birth-month flower and a name. Pick one of twelve months, type a name, and turn a live 3D model of the pink stand to see the flower and lettering on it, with or without a phone resting on it. A soft sage page with a rotatable 3D preview and simple controls, like a customise-your-gift tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{ /* layout: the 3D stand is the hero; controls sit beside it on wide screens, below it on a phone */
+  --page:#EEF1EC; --stage:#F8FAF6; --ink:#1E2923; --muted:#5C6B62; --line:#D2DBD1; --accent:#B3385B; --on-accent:#FFFFFF;
+  --display:"Pacifico","Brush Script MT",cursive; --body:"Figtree","Segoe UI",system-ui,sans-serif; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ color-scheme:dark;
+  --page:#131A16; --stage:#1C2621; --ink:#E7EDE8; --muted:#9FB0A5; --line:#2E3C35; --accent:#E57898; --on-accent:#200B12; } }
+:root[data-theme="dark"]{ color-scheme:dark;
+  --page:#131A16; --stage:#1C2621; --ink:#E7EDE8; --muted:#9FB0A5; --line:#2E3C35; --accent:#E57898; --on-accent:#200B12; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 var(--body)}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+h1{font:400 clamp(30px,6vw,44px)/1.15 var(--display);margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.intro p{margin:6px 0 0;color:var(--muted);max-width:52ch}
+</style>
+<header class="intro">
+  <h1>A flower for her month</h1>
+  <p>Every month has its own flower. Pick one, type a name, and turn the stand around to see it.</p>
+</header>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:860px){.work{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:20px;overflow:hidden;aspect-ratio:1/1.02;max-height:74vh;width:100%}
+.stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.caption{position:absolute;left:16px;bottom:12px;font-weight:600}
+.hint{position:absolute;right:16px;top:12px;color:var(--muted);font-size:14px}
+.notice{position:absolute;left:16px;right:16px;top:12px;color:var(--muted);font-size:14px;margin:0}
+</style>
+<section class="work">
+  <div class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="3D preview of the phone stand"></canvas>
+    <p class="notice" id="notice" hidden></p>
+    <div class="caption" id="caption"></div>
+    <div class="hint" id="hint">Drag to turn</div>
+  </div>
+
+<style>
+.controls{display:grid;gap:22px}
+.field{display:grid;gap:8px;border:0;padding:0;margin:0;min-width:0}
+.field>label,.field>legend{font-weight:600;padding:0}
+.field legend{margin-bottom:8px}
+#name{font:400 26px/1.2 var(--display);color:var(--ink);background:var(--stage);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chips.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.chips>span{position:relative;display:block}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:block;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:999px;background:var(--stage);cursor:pointer;font-weight:500;user-select:none}
+.chips input:checked+label{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chips input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+.small{color:var(--muted);font-size:14px;margin:0}
+.soon{border:1px solid var(--line);border-radius:16px;background:var(--stage);padding:16px;display:grid;gap:10px}
+.soon h2{font:600 18px/1.3 var(--body);margin:0}
+.soon p{margin:0}
+.soon a{display:block;text-align:center;padding:12px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none}
+</style>
+  <form class="controls" id="controls">
+    <div class="field">
+      <label for="name">Name on the stand</label>
+      <input id="name" name="name" type="text" maxlength="14" value="Maria" autocomplete="off" spellcheck="false">
+    </div>
+    <fieldset class="field">
+      <legend>Birth month</legend>
+      <div class="chips" id="months"></div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Show a phone</legend>
+      <div class="chips three">
+        <span><input type="radio" name="phone" id="phone-none" value="none" checked><label for="phone-none">No phone</label></span>
+        <span><input type="radio" name="phone" id="phone-portrait" value="portrait"><label for="phone-portrait">Upright</label></span>
+        <span><input type="radio" name="phone" id="phone-landscape" value="landscape"><label for="phone-landscape">Sideways</label></span>
+      </div>
+    </fieldset>
+    <p class="small">This is a preview. Colours on the printed stand can look slightly different.</p>
+    <aside class="soon" aria-labelledby="soon-title">
+      <h2 id="soon-title">Our Etsy shop is opening soon</h2>
+      <p>Want this one? Send us a message on Instagram and we will tell you as soon as you can order.</p>
+      <p class="small">Mention <strong id="soon-design"></strong> so we know your design.</p>
+      <a id="soon-link" href="https://www.instagram.com/" target="_blank" rel="noopener">Message us on Instagram</a>
+    </aside>
+  </form>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// ---------- where the "Message us on Instagram" button goes ----------
+// Put the Instagram account name here, without the @. While it is empty the button opens Instagram's home page.
+const INSTAGRAM_USER = 'alexmaker.prints';
+
+// ---------- what the viewer has chosen ----------
+// bodyColor and baseColor are kept here so a colour picker can be added later:
+// change them, then call rebuildColors() and drawArt().
+const state = { month: 7, name: 'Maria', phone: 'none', bodyColor: '#F7E6DE', baseColor: '#F7E6DE' };
+
+// ---------- the twelve flowers ----------
+// Each drawing is a small SVG fragment with the flower head at (0,0) and the stem running down.
+// One unit is 0.8 mm on the stand. BODY stands for the stand's own colour (thin gaps between petals).
+const ring = (n, el, off = 0) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${off + i * 360 / n})">${el}</g>`).join('');
+const GREEN = '#5E8F62';
+const STEM = `<path d="M0,14 C-3,28 3,44 0,60" fill="none" stroke="${GREEN}" stroke-width="3" stroke-linecap="round"/><ellipse cx="-8" cy="40" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(28 -8 40)"/><ellipse cx="8" cy="48" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(-28 8 48)"/>`;
+const BELL = 'M-5.5,0 C-5.5,-9 5.5,-9 5.5,0 L3.6,2.2 L1.8,0.4 L0,2.2 L-1.8,0.4 L-3.6,2.2 Z';
+const HOLLY = '0,-17 3,-11 8,-12 5,-5 9,-2 5,3 8,8 3,9 0,17 -3,9 -8,8 -5,3 -9,-2 -5,-5 -8,-12 -3,-11';
+// The rose's spiral gap, taken from the print model (spiral_pt in phone_stand.scad): the radius grows from
+// 2 mm to 14.6 mm over 2.3 turns, starting at the top. The gap is 1 mm wide (1.25 units).
+const ROSE_SPIRAL = 'M' + Array.from({ length: 97 }, (_, i) => {
+  const t = i / 96, r = (2 + 12.6 * t) / 0.8, a = (90 + 828 * t) * Math.PI / 180;
+  return `${(r * Math.cos(a)).toFixed(2)},${(-r * Math.sin(a)).toFixed(2)}`;
+}).join(' L');
+const MONTHS = [
+  { month: 'January', short: 'Jan', flower: 'Carnation', ink: '#D8436B',
+    art: STEM + `<polygon points="-7,5 7,5 4,18 -4,18" fill="${GREEN}"/><polygon points="-20,0 -22,-11 -16,-9 -15,-19 -9,-15 -6,-23 0,-17 6,-23 9,-15 15,-19 16,-9 22,-11 20,0 8,8 -8,8" fill="#D8436B"/>` },
+  { month: 'February', short: 'Feb', flower: 'Violet', ink: '#7B4FA3',
+    art: STEM + `<g fill="#7B4FA3"><ellipse cx="-7" cy="-9" rx="7" ry="10" transform="rotate(-20 -7 -9)"/><ellipse cx="7" cy="-9" rx="7" ry="10" transform="rotate(20 7 -9)"/><ellipse cx="-12" cy="4" rx="9" ry="7" transform="rotate(-15 -12 4)"/><ellipse cx="12" cy="4" rx="9" ry="7" transform="rotate(15 12 4)"/><ellipse cx="0" cy="11" rx="9" ry="10"/></g><circle cx="0" cy="1" r="3.2" fill="#F2C14E"/>` },
+  { month: 'March', short: 'Mar', flower: 'Daffodil', ink: '#E08A1E',
+    art: STEM + `<g fill="#F7D650">${ring(6, '<ellipse cx="0" cy="-13" rx="6.5" ry="11"/>')}</g><circle r="8" fill="#EF9A2C"/>` },
+  { month: 'April', short: 'Apr', flower: 'Daisy', ink: GREEN,
+    art: STEM + `<g fill="#FFF8EE">${ring(8, '<ellipse cx="0" cy="-14.4" rx="5" ry="9.4"/>')}</g><circle r="6.9" fill="#F2C14E"/>` },
+  { month: 'May', short: 'May', flower: 'Lily of the valley', ink: GREEN, dx: -6,
+    art: `<ellipse cx="-13" cy="30" rx="8" ry="24" fill="${GREEN}" transform="rotate(-12 -13 30)"/><path d="M-4,60 C-6,30 -2,2 18,-18" fill="none" stroke="${GREEN}" stroke-width="2.6" stroke-linecap="round"/><g stroke="${GREEN}" stroke-width="1.6" stroke-linecap="round" fill="none"><line x1="1" y1="9.5" x2="6" y2="12.5"/><line x1="5.8" y1="-1.6" x2="10.8" y2="1.4"/><line x1="12.5" y1="-11.8" x2="17.5" y2="-8.8"/><line x1="18" y1="-18" x2="25" y2="-16"/></g><g fill="#FFF8EE"><path d="${BELL}" transform="translate(6 19.3)"/><path d="${BELL}" transform="translate(10.8 8.2)"/><path d="${BELL}" transform="translate(17.5 -2)"/><path d="${BELL}" transform="translate(25 -10.5) scale(0.8)"/></g>` },
+  { month: 'June', short: 'Jun', flower: 'Rose', ink: '#C73A62',
+    art: STEM + `<g fill="#C73A62"><circle r="12.4"/>${ring(5, '<circle cx="0" cy="-11.25" r="11.25"/>')}</g><path d="${ROSE_SPIRAL}" fill="none" stroke="BODY" stroke-width="1.25" stroke-linecap="round"/>` },
+  { month: 'July', short: 'Jul', flower: 'Larkspur', ink: '#5B6FC9',
+    art: `<path d="M0,60 C-2,40 1,10 0,-24" fill="none" stroke="${GREEN}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-8" cy="42" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(28 -8 42)"/><ellipse cx="8" cy="50" rx="8" ry="3.6" fill="${GREEN}" transform="rotate(-28 8 50)"/><g fill="#5B6FC9"><circle cx="-6" cy="14" r="6.5"/><circle cx="6" cy="7" r="6.5"/><circle cx="-5" cy="-1" r="6"/><circle cx="5" cy="-8" r="5.5"/><circle cx="-3" cy="-15" r="4.5"/><circle cx="2" cy="-21" r="3.5"/><circle cx="0" cy="-26" r="2.5"/></g><g fill="#F2C14E"><circle cx="-6" cy="14" r="1.7"/><circle cx="6" cy="7" r="1.7"/><circle cx="-5" cy="-1" r="1.6"/><circle cx="5" cy="-8" r="1.5"/></g>` },
+  { month: 'August', short: 'Aug', flower: 'Poppy', ink: '#D92924',
+    art: STEM + `<g fill="#D92924"><ellipse cx="0" cy="-11.25" rx="15" ry="11.9"/><ellipse cx="0" cy="11.25" rx="15" ry="11.9"/></g><g fill="#D92924" stroke="BODY" stroke-width="1.25"><ellipse cx="-11.25" cy="0" rx="11.9" ry="15"/><ellipse cx="11.25" cy="0" rx="11.9" ry="15"/></g><circle r="6.9" fill="#3A2A30"/>` },
+  { month: 'September', short: 'Sep', flower: 'Aster', ink: '#8E6BC9',
+    art: STEM + `<g fill="#8E6BC9">${ring(14, '<ellipse cx="0" cy="-13" rx="2.8" ry="10"/>')}</g><circle r="5.5" fill="#F2C14E"/>` },
+  { month: 'October', short: 'Oct', flower: 'Marigold', ink: '#E07A12',
+    art: STEM + `<g fill="#F08A24"><circle r="13"/>${ring(10, '<circle cx="0" cy="-13" r="6"/>')}</g><g fill="none" stroke="BODY" stroke-width="1.4"><circle r="9.5"/><circle r="4.8"/></g>` },
+  { month: 'November', short: 'Nov', flower: 'Chrysanthemum', ink: '#C2568F',
+    art: STEM + `<g fill="#C2568F">${ring(12, '<ellipse cx="0" cy="-13" rx="3.6" ry="10"/>')}</g><g fill="#C2568F" stroke="BODY" stroke-width="1">${ring(8, '<ellipse cx="0" cy="-7" rx="3.4" ry="6.5"/>', 22.5)}</g><circle r="3.5" fill="#F2C14E"/>` },
+  { month: 'December', short: 'Dec', flower: 'Holly', ink: '#D6362F', dy: 20,
+    art: `<g fill="#3F7D4E"><polygon points="${HOLLY}" transform="translate(0 8) rotate(-58) translate(0 -20)"/><polygon points="${HOLLY}" transform="translate(0 8) rotate(58) translate(0 -20)"/><polygon points="${HOLLY}" transform="translate(0 -14)"/></g><g fill="#D6362F"><circle cx="-5" cy="13" r="4.6"/><circle cx="5" cy="13" r="4.6"/><circle cx="0" cy="6" r="4.6"/></g>` },
+];
+
+// ---------- draw an SVG fragment onto a canvas (circles, ellipses, polygons, lines, paths, groups) ----------
+const attr = (el, a, d = 0) => { const v = el.getAttribute(a); return v === null ? d : parseFloat(v); };
+function applyTransform(ctx, t) {
+  if (!t) return;
+  const re = /(translate|rotate|scale)\s*\(([^)]*)\)/g; let m;
+  while ((m = re.exec(t))) {
+    const p = m[2].trim().split(/[\s,]+/).map(Number);
+    if (m[1] === 'translate') ctx.translate(p[0], p[1] || 0);
+    else if (m[1] === 'scale') ctx.scale(p[0], p.length > 1 ? p[1] : p[0]);
+    else if (p.length > 2) { ctx.translate(p[1], p[2]); ctx.rotate(p[0] * Math.PI / 180); ctx.translate(-p[1], -p[2]); }
+    else ctx.rotate(p[0] * Math.PI / 180);
+  }
+}
+function drawNode(ctx, el, inherited) {
+  const style = {
+    fill: el.getAttribute('fill') ?? inherited.fill, stroke: el.getAttribute('stroke') ?? inherited.stroke,
+    width: el.getAttribute('stroke-width') ?? inherited.width, cap: el.getAttribute('stroke-linecap') ?? inherited.cap,
+  };
+  ctx.save();
+  applyTransform(ctx, el.getAttribute('transform'));
+  const tag = el.tagName;
+  if (tag === 'g' || tag === 'svg') { for (const child of el.children) drawNode(ctx, child, style); ctx.restore(); return; }
+  let path = new Path2D();
+  if (tag === 'circle') path.arc(attr(el, 'cx'), attr(el, 'cy'), attr(el, 'r'), 0, 2 * Math.PI);
+  else if (tag === 'ellipse') path.ellipse(attr(el, 'cx'), attr(el, 'cy'), attr(el, 'rx'), attr(el, 'ry'), 0, 0, 2 * Math.PI);
+  else if (tag === 'line') { path.moveTo(attr(el, 'x1'), attr(el, 'y1')); path.lineTo(attr(el, 'x2'), attr(el, 'y2')); }
+  else if (tag === 'polygon') { el.getAttribute('points').trim().split(/\s+/).forEach((pt, i) => { const [x, y] = pt.split(',').map(Number); i ? path.lineTo(x, y) : path.moveTo(x, y); }); path.closePath(); }
+  else if (tag === 'path') path = new Path2D(el.getAttribute('d'));
+  if (style.fill !== 'none') { ctx.fillStyle = style.fill; ctx.fill(path); }
+  if (style.stroke && style.stroke !== 'none') { ctx.strokeStyle = style.stroke; ctx.lineWidth = parseFloat(style.width) || 1; ctx.lineCap = style.cap || 'butt'; ctx.lineJoin = 'round'; ctx.stroke(path); }
+  ctx.restore();
+}
+function drawFragment(ctx, markup) {
+  const svg = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${markup}</svg>`, 'image/svg+xml').documentElement;
+  drawNode(ctx, svg, { fill: '#000', stroke: null, width: 1, cap: 'butt' });
+}
+
+// ---------- the artwork on the front of the arch ----------
+// The canvas covers the arch front: 104 mm wide, 120 mm tall, 10 px per mm. Heights are measured from the arch's lower edge.
+const PX = 10, ART_W = 104, ART_H = 120;
+const art = document.createElement('canvas'); art.width = ART_W * PX; art.height = ART_H * PX;
+const FLOWER_Y = 88, NAME_Y = 30, CAP_MM = 13, NAME_MAX_MM = 70, UNIT_MM = 0.8;
+function drawArt() {
+  const ctx = art.getContext('2d'), m = MONTHS[state.month];
+  ctx.clearRect(0, 0, art.width, art.height);
+  ctx.save();
+  ctx.translate((ART_W / 2 + (m.dx || 0) * UNIT_MM) * PX, (ART_H - FLOWER_Y + (m.dy || 0) * UNIT_MM) * PX);
+  ctx.scale(UNIT_MM * PX, UNIT_MM * PX);
+  drawFragment(ctx, m.art.replaceAll('BODY', state.bodyColor));
+  ctx.restore();
+  const name = state.name.trim();
+  if (name) {
+    ctx.font = '100px Pacifico, cursive';
+    const cap = ctx.measureText('M').actualBoundingBoxAscent || 72;
+    let size = 100 * CAP_MM * PX / cap;
+    ctx.font = `${size}px Pacifico, cursive`;
+    const wide = ctx.measureText(name).width;
+    if (wide > NAME_MAX_MM * PX) { size *= NAME_MAX_MM * PX / wide; ctx.font = `${size}px Pacifico, cursive`; }
+    const box = ctx.measureText(name);
+    ctx.fillStyle = m.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(name, art.width / 2, (ART_H - NAME_Y) * PX + (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2);
+  }
+  if (artTexture) artTexture.needsUpdate = true;
+  document.getElementById('caption').textContent = `${m.month} · ${m.flower}`;
+  document.getElementById('view').setAttribute('aria-label', `3D preview of the phone stand with a ${m.flower.toLowerCase()} for ${m.month}${name ? ' and the name ' + name : ''}`);
+  if (!renderer) drawFlat();
+}
+
+// ---------- the stand in 3D (millimetres; y is up, +z is the front) ----------
+const LEAN = 20 * Math.PI / 180, BASE = { w: 114, d: 92.3, h: 14, r: 18 }, SLOT_Z = BASE.d / 2 - 18.78;
+let renderer = null, scene, camera, controls, artTexture = null, bodyMat, baseMat, archGroup, phones = {}, needsFrame = true;
+const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+function roundedRect(w, h, r, steps = 10) {
+  const pts = [], corners = [[w / 2 - r, -h / 2 + r, -90], [w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, 90], [-w / 2 + r, -h / 2 + r, 180]];
+  for (const [cx, cy, a0] of corners) for (let i = 0; i <= steps; i++) {
+    const a = (a0 + 90 * i / steps) * Math.PI / 180; pts.push(new THREE.Vector2(cx + r * Math.cos(a), cy + r * Math.sin(a)));
+  }
+  return new THREE.Shape(pts);
+}
+// three.js extrusions come out faceted, which made the rounded corners look like separate blocks.
+// This shades curved walls and softened edges smoothly, and keeps the flat faces (along capAxis) flat.
+function smooth(geo, capAxis, cutoffDeg = 35) {
+  const pos = geo.attributes.position, n = pos.count, faces = [], keys = [], byKey = new Map();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < n; i += 3) {
+    a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); c.fromBufferAttribute(pos, i + 2);
+    const normal = b.clone().sub(a).cross(c.clone().sub(a));            // its length is twice the face area, so larger faces weigh more
+    const unit = normal.lengthSq() > 0 ? normal.clone().normalize() : new THREE.Vector3(0, 1, 0);
+    faces.push({ normal, unit, cap: Math.abs(unit[capAxis]) > 0.999 });
+  }
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(pos.getX(i) * 100) + ',' + Math.round(pos.getY(i) * 100) + ',' + Math.round(pos.getZ(i) * 100);
+    keys.push(k); if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(i);
+  }
+  const limit = Math.cos(cutoffDeg * Math.PI / 180), out = new Float32Array(n * 3), sum = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    const mine = faces[i / 3 | 0]; sum.set(0, 0, 0);
+    for (const j of byKey.get(keys[i])) { const f = faces[j / 3 | 0]; if (f.cap === mine.cap && f.unit.dot(mine.unit) > limit) sum.add(f.normal); }
+    if (sum.lengthSq() === 0) sum.copy(mine.unit); sum.normalize();
+    out[i * 3] = sum.x; out[i * 3 + 1] = sum.y; out[i * 3 + 2] = sum.z;
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3));
+  return geo;
+}
+function buildScene(canvas) {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, 1, 10, 3000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcdbfc2, 0.62));
+  const key = new THREE.DirectionalLight(0xffffff, 0.45); key.position.set(-120, 260, 240); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.1); fill.position.set(200, 80, -120); scene.add(fill);
+  bodyMat = new THREE.MeshStandardMaterial({ color: lin(state.bodyColor), roughness: 0.78, metalness: 0 });
+  baseMat = new THREE.MeshStandardMaterial({ color: lin(state.baseColor), roughness: 0.78, metalness: 0 });
+
+  // the base and the arch body are added by loadStand(); the arch group leans back from the slot
+  const arch = archGroup = new THREE.Group(); arch.position.set(0, BASE.h, SLOT_Z); arch.rotation.x = -LEAN; scene.add(arch);
+  const IN = 10;
+  artTexture = new THREE.CanvasTexture(art); artTexture.encoding = THREE.sRGBEncoding; artTexture.premultiplyAlpha = true;
+  artTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(ART_W, ART_H),
+    new THREE.MeshStandardMaterial({ map: artTexture, transparent: true, premultipliedAlpha: true, roughness: 0.78, metalness: 0 }));
+  artMesh.position.set(0, ART_H / 2 - IN, 0.08); arch.add(artMesh);
+
+  // a phone to show scale, resting against the arch
+  const phoneMat = new THREE.MeshStandardMaterial({ color: lin('#23262D'), roughness: 0.45, metalness: 0.1 });
+  const screenMat = new THREE.MeshStandardMaterial({ color: lin('#9DBFE3'), roughness: 0.3, metalness: 0 });
+  for (const [kind, w, h] of [['portrait', 75, 150], ['landscape', 150, 75]]) {
+    const g = new THREE.Group();
+    const body = new THREE.ExtrudeGeometry(roundedRect(w, h, 9), { depth: 8.4, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 2, curveSegments: 16 });
+    g.add(new THREE.Mesh(smooth(body, 'z'), phoneMat));
+    const screen = new THREE.Mesh(new THREE.ShapeGeometry(roundedRect(w - 6, h - 6, 6), 16), screenMat); screen.position.z = 8.75; g.add(screen);
+    g.position.set(0, h / 2, 0.5); g.visible = false; arch.add(g); phones[kind] = g;
+  }
+
+  // soft shadow on the table
+  const sh = document.createElement('canvas'); sh.width = sh.height = 256;
+  const sc = sh.getContext('2d'), grad = sc.createRadialGradient(128, 128, 20, 128, 128, 128);
+  grad.addColorStop(0, 'rgba(0,0,0,0.55)'); grad.addColorStop(1, 'rgba(0,0,0,0)'); sc.fillStyle = grad; sc.fillRect(0, 0, 256, 256);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(250, 215), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, opacity: 0.32, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.05, -4); scene.add(shadow);
+
+  controls = new THREE.OrbitControls(camera, canvas);
+  controls.target.set(0, 56, 2); controls.enablePan = false; controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = 1.52; controls.minPolarAngle = 0.35;
+  controls.addEventListener('start', () => { swing = null; document.getElementById('hint').hidden = true; });
+  controls.addEventListener('change', () => { needsFrame = true; });
+}
+// The base (with its lip and slot) and the arch body come from the print model itself: model.json holds
+// their triangles, exported from phone_stand.scad, in hundredths of a millimetre.
+function meshFromModel(ints, capAxis, material) {
+  const p = new Float32Array(ints.length); for (let i = 0; i < ints.length; i++) p[i] = ints[i] / 100;
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  return new THREE.Mesh(smooth(geo, capAxis), material);
+}
+async function loadStand() {
+  try {
+    const res = await fetch('model.json'); if (!res.ok) throw new Error('model.json: ' + res.status);
+    const parts = Object.fromEntries((await res.json()).map(part => [part.part, part.positions]));
+    scene.add(meshFromModel(parts.base, 'y', baseMat)); archGroup.add(meshFromModel(parts.arch, 'z', bodyMat));
+  } catch (err) { addHandBuiltStand(); }
+  needsFrame = true;
+}
+// used only if model.json cannot be loaded: the same sizes, rebuilt from simple shapes
+function addHandBuiltStand() {
+  const bevel = 2, T = 5, IN = 10, R = 45, STRAIGHT = 64;
+  const baseGeo = new THREE.ExtrudeGeometry(roundedRect(BASE.w - 2 * bevel, BASE.d - 2 * bevel, BASE.r - bevel),
+    { depth: BASE.h - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 6, curveSegments: 24 });
+  baseGeo.rotateX(-Math.PI / 2); baseGeo.translate(0, bevel, 0); scene.add(new THREE.Mesh(smooth(baseGeo, 'y'), baseMat));
+  for (let i = -2; i <= 2; i++) {
+    const lip = new THREE.CylinderGeometry(8.5, 8.5, 4, 40); lip.rotateX(Math.PI / 2);
+    lip.translate(i * 14, BASE.h - 2, BASE.d / 2 - 3 - 2); scene.add(new THREE.Mesh(lip, baseMat));
+  }
+  const outline = new THREE.Shape();
+  outline.moveTo(-R, 0); outline.lineTo(R, 0); outline.lineTo(R, STRAIGHT); outline.absarc(0, STRAIGHT, R, 0, Math.PI, false);
+  const slab = shape => { const g = new THREE.ExtrudeGeometry(shape, { depth: T, bevelEnabled: false, curveSegments: 40 }); g.translate(0, -IN, -T); return smooth(g, 'z'); };
+  archGroup.add(new THREE.Mesh(slab(outline), bodyMat));
+  for (let a = 30; a <= 150; a += 30) {
+    const c = new THREE.Shape(); c.absarc(42 * Math.cos(a * Math.PI / 180), STRAIGHT + 42 * Math.sin(a * Math.PI / 180), 14, 0, 2 * Math.PI, false);
+    archGroup.add(new THREE.Mesh(slab(c), bodyMat));
+  }
+}
+function rebuildColors() { if (!renderer) return; bodyMat.color.copy(lin(state.bodyColor)); baseMat.color.copy(lin(state.baseColor)); needsFrame = true; }
+
+// camera: far enough back to fit the stand in the stage, at the viewing angle the person last chose
+let swing = null;
+function placeCamera(theta, phi) {
+  const stage = document.getElementById('stage'), w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const v = camera.fov * Math.PI / 360, hfov = Math.atan(Math.tan(v) * camera.aspect), reach = state.phone === 'none' ? 86 : 104;
+  const dist = reach / Math.sin(Math.min(v, hfov));
+  const off = new THREE.Vector3().subVectors(camera.position, controls.target), s = new THREE.Spherical().setFromVector3(off);
+  s.radius = dist; if (theta !== undefined) { s.theta = theta; s.phi = phi; }
+  camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+  controls.minDistance = dist * 0.6; controls.maxDistance = dist * 1.6; controls.update(); needsFrame = true;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (swing) {
+    const t = Math.min(1, (now - swing.t0) / 1400), e = 1 - Math.pow(1 - t, 3);
+    placeCamera(swing.from + (swing.to - swing.from) * e, 1.2);
+    if (t >= 1) swing = null;
+  }
+  if (controls.update() || needsFrame) { renderer.render(scene, camera); needsFrame = false; }
+}
+
+// flat preview for browsers without 3D
+function drawFlat() {
+  const c = document.getElementById('view'), ctx = c.getContext('2d'); if (!ctx) return;
+  c.width = 780; c.height = 800; ctx.clearRect(0, 0, c.width, c.height);
+  ctx.save(); ctx.translate(390, 770); ctx.scale(6.2, -6.2); ctx.fillStyle = state.bodyColor;
+  ctx.beginPath(); ctx.rect(-45, 0, 90, 64); ctx.arc(0, 64, 45, 0, Math.PI); ctx.fill();
+  for (let a = 30; a <= 150; a += 30) { ctx.beginPath(); ctx.arc(42 * Math.cos(a * Math.PI / 180), 64 + 42 * Math.sin(a * Math.PI / 180), 14, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.restore(); ctx.drawImage(art, 390 - 52 * 6.2, 770 - 120 * 6.2, 104 * 6.2, 120 * 6.2);
+}
+
+// ---------- controls ----------
+const monthsBox = document.getElementById('months');
+monthsBox.innerHTML = MONTHS.map((m, i) => `<span><input type="radio" name="month" id="month-${i + 1}" value="${i}"${i === state.month ? ' checked' : ''}><label for="month-${i + 1}" title="${m.month}: ${m.flower}"><span aria-hidden="true">${m.short}</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">${m.month}, ${m.flower}</span></label></span>`).join('');
+function readControls() {
+  state.name = document.getElementById('name').value;
+  const month = document.querySelector('input[name="month"]:checked'); if (month) state.month = +month.value;
+  const phone = document.querySelector('input[name="phone"]:checked'); const was = state.phone; if (phone) state.phone = phone.value;
+  drawArt();
+  const chosen = MONTHS[state.month];
+  document.getElementById('soon-design').textContent = `${state.name.trim() || 'your name'} · ${chosen.month} (${chosen.flower})`;
+  if (renderer) { for (const k in phones) phones[k].visible = k === state.phone; if (was !== state.phone) placeCamera(); needsFrame = true; }
+}
+document.getElementById('controls').addEventListener('input', readControls);
+document.getElementById('controls').addEventListener('change', readControls);
+document.getElementById('controls').addEventListener('submit', e => e.preventDefault());
+
+// ---------- start ----------
+function start() {
+  try { if (!window.THREE || !THREE.OrbitControls) throw new Error('3D library did not load'); buildScene(document.getElementById('view')); }
+  catch (err) {
+    renderer = null;
+    const n = document.getElementById('notice'); n.hidden = false; n.textContent = 'The 3D view is not available in this browser, so this is a flat picture of the front.';
+    document.getElementById('hint').hidden = true;
+    const old = document.getElementById('view'), flat = document.createElement('canvas'); flat.id = 'view'; flat.setAttribute('role', 'img'); old.replaceWith(flat);
+  }
+  readControls();
+  if (renderer) {
+    const calm = document.documentElement.hasAttribute('data-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    camera.position.set(0, 56, 400); placeCamera(calm ? -0.4 : -1.0, 1.2);
+    if (!calm) swing = { t0: performance.now(), from: -1.0, to: -0.4 };
+    loadStand();
+    new ResizeObserver(() => placeCamera()).observe(document.getElementById('stage'));
+    requestAnimationFrame(frame);
+  }
+  // the name is drawn in a web font: draw again once it has arrived
+  if (document.fonts && document.fonts.load) document.fonts.load('100px Pacifico', state.name || 'M').then(drawArt, () => {});
+}
+if (/^[A-Za-z0-9._]+$/.test(INSTAGRAM_USER)) document.getElementById('soon-link').href = `https://www.instagram.com/${INSTAGRAM_USER}/`;
+start();
+document.getElementById('name').addEventListener('input', () => { if (document.fonts && document.fonts.load) document.fonts.load('100px Pacifico', state.name || 'M').then(drawArt, () => {}); });
+</script>
+</body>
+</html>
