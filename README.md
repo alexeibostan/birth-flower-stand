@@ -17,7 +17,7 @@ Open `index.html`, find `const INSTAGRAM_USER = '';` near the top of the script 
 
 The page counts visits and clicks on the Instagram button with [Simple Analytics](https://www.simpleanalytics.com), which sets no cookies. The name a visitor types is never sent.
 
-To see the numbers, create a Simple Analytics account and add the site's domain: `<your-user>.github.io`, or your own domain if you use one. There is no code to copy into the page. Clicks on the button are sent as the event `instagram_click`.
+The numbers are in the Simple Analytics dashboard for `alexeibostan.github.io`. If the site moves to another domain, add that domain to the account and change `data-hostname` near the bottom of `index.html`. Clicks on the button are sent as the event `instagram_click`.
 
 ## GitHub Pages
 
