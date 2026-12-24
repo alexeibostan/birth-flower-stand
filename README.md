@@ -7,7 +7,7 @@ A single page where a visitor picks a birth month, types a name and turns the ph
 - `index.html`: the page (markup, styles and script in one file)
 - `model.json`: the base and arch of the stand, exported from `phone_stand.scad` (triangle positions in hundredths of a millimetre)
 
-Both files must stay in the same folder. The page loads three.js r128 from cdnjs and jsDelivr, and the Pacifico and Figtree fonts from Google Fonts.
+Both files must stay in the same folder. The page loads three.js r128 from cdnjs and jsDelivr, the Pacifico and Figtree fonts from Google Fonts, and the Simple Analytics script. The Simple Analytics link in the footer is required on their Free plan, so keep it in place.
 
 ## Before you put it online
 
