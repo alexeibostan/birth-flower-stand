@@ -410,5 +410,10 @@ if (/^[A-Za-z0-9._]+$/.test(INSTAGRAM_USER)) document.getElementById('soon-link'
 start();
 document.getElementById('name').addEventListener('input', () => { if (document.fonts && document.fonts.load) document.fonts.load('100px Pacifico', state.name || 'M').then(drawArt, () => {}); });
 </script>
+<!-- Visitor counts: Simple Analytics, no cookies. The name typed on the stand is never sent. -->
+<script>
+document.getElementById('soon-link').addEventListener('click', () => { if (window.sa_event) window.sa_event('instagram_click'); });
+</script>
+<script async data-hostname="alexeibostan.github.io" src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
 </body>
 </html>

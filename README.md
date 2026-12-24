@@ -13,6 +13,12 @@ Both files must stay in the same folder. The page loads three.js r128 from cdnjs
 
 Open `index.html`, find `const INSTAGRAM_USER = '';` near the top of the script and put the Instagram account name between the quotes, without the @. Until then the "Message us on Instagram" button opens Instagram's home page.
 
+## Visitor counts
+
+The page counts visits and clicks on the Instagram button with [Simple Analytics](https://www.simpleanalytics.com), which sets no cookies. The name a visitor types is never sent.
+
+The numbers are in the Simple Analytics dashboard for `alexeibostan.github.io`. If the site moves to another domain, add that domain to the account and change `data-hostname` near the bottom of `index.html`. Clicks on the button are sent as the event `instagram_click`.
+
 ## GitHub Pages
 
 1. Create a public repository and add `index.html` and `model.json` at its top level.
